@@ -29,6 +29,7 @@
   }
   nav {
     position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    display: flex; flex-direction: column;
     padding: 28px 14px;
     background: var(--panel);
     border-right: 1px solid var(--line);
@@ -58,6 +59,16 @@
   }
   nav a + .group { margin-top: 18px; }
   nav a .count { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+  nav a.promo {
+    display: flex; align-items: center; gap: 12px;
+    margin: auto 0 0; padding: 12px;
+    border: 1px solid var(--line); border-radius: 10px;
+    background: var(--surface);
+  }
+  nav a.promo img { width: 40px; height: 40px; object-fit: contain; flex: none; }
+  nav a.promo b { display: block; color: var(--text); font-size: 15px; }
+  nav a.promo small { display: block; color: var(--muted); font-size: 12px; font-weight: 400; line-height: 1.4; }
+  nav a.promo:hover { border-color: var(--accent); }
   nav a:hover { background: var(--surface); color: var(--text); }
   nav a[aria-current="page"] { background: #2A3747; color: #fff; font-weight: 600; }
   nav a[aria-current="page"] .count { color: var(--accent); }
@@ -105,6 +116,23 @@
   button.copied { border-color: var(--done); }
   button.copied .cmd { border-color: var(--done); color: var(--done); }
   button.copied .state { visibility: visible; }
+  .picker {
+    position: sticky; top: 0; z-index: 1;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    margin: -40px 0 24px; padding: 14px 0;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+  }
+  .picker[hidden] { display: none; }
+  .picker #picked { margin-right: auto; font-weight: 600; }
+  .picker button { padding: 8px 14px; border: 1px solid var(--line); border-radius: 8px; background: none; color: var(--text); font: inherit; font-size: 14px; cursor: pointer; }
+  .picker button:hover { background: var(--surface); }
+  .picker #make { background: var(--accent); border-color: var(--accent); color: var(--panel); font-weight: 600; }
+  .picker #make.copied { background: var(--done); border-color: var(--done); }
+  .picker pre { flex-basis: 100%; margin: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--accent); font: 13px/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 40vh; overflow-y: auto; }
+  li.pick { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px; }
+  li.pick input { width: 18px; height: 18px; margin: 0 6px; accent-color: var(--accent); cursor: pointer; }
+  li.pick:has(input:checked) button { background: var(--surface); border-color: var(--line); }
   @media (max-width: 640px) {
     body { grid-template-columns: 1fr; }
     nav { position: static; height: auto; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px 16px; border-right: 0; border-bottom: 1px solid var(--line); }
@@ -113,6 +141,7 @@
     nav a { margin: 0; padding: 6px 10px; }
     nav a .count { display: none; }
     nav a.sub::before { content: "Plugin "; color: var(--muted); }
+    nav a.promo { flex-basis: 100%; margin-top: 4px; }
     li button { grid-template-columns: 1fr auto; }
     .desc { grid-column: 1 / -1; grid-row: 2; }
     ul.has-agents li button { grid-template-columns: 1fr auto; }
@@ -133,8 +162,21 @@
   <p class="group">Plugin</p>
   <a href="#plugins-claude-code" class="sub">Claude Code</a>
   <a href="#plugins-codex" class="sub">Codex</a>
+  <p class="group">토큰절약</p>
+  <a href="#caveman">Caveman</a>
+  <a href="#ponytail">Ponytail</a>
+  <a class="promo" href="https://looperteams.com/?utm_source=commands" target="_blank" rel="noopener">
+    <img src="assets/looper-logo.png" alt="">
+    <span><b>Looper</b><small>칸반 보드로 팀 프로젝트를 관리해요</small></span>
+  </a>
 </nav>
 <main>
+  <div id="picker" class="picker" hidden>
+    <span id="picked"></span>
+    <button type="button" id="clear">선택 해제</button>
+    <button type="button" id="make">설치 명령어 만들기</button>
+    <pre id="result" hidden></pre>
+  </div>
   <header>
     <h2 id="title"></h2>
     <p><span id="hint"></span> 출처: <a id="source"></a></p>
@@ -145,6 +187,27 @@
 <script src="commands.js"></script>
 <script>
   const list = document.getElementById("list");
+  const picked = new Set(); // 선택한 스킬의 설치 명령어
+  const $ = id => document.getElementById(id);
+
+  // 같은 레포끼리 묶어 --skill을 이어 붙이고, 레포가 여러 개면 &&로 잇는다
+  function installCommand(cmds) {
+    const groups = new Map();
+    for (const c of cmds) {
+      const [base, skill] = c.split(" --skill ");
+      if (!groups.has(base)) groups.set(base, []);
+      if (skill) groups.get(base).push(skill);
+    }
+    return [...groups].map(([base, skills]) => base + skills.map(n => ` --skill ${n}`).join("")).join(" && \\\n");
+  }
+  console.assert(installCommand(["npx skills add A --skill x", "npx skills add B", "npx skills add A --skill y", "npx skills add B"])
+    === "npx skills add A --skill x --skill y && \\\nnpx skills add B", "installCommand");
+
+  function updatePicker() {
+    $("picker").hidden = !(location.hash === "#skills" && picked.size);
+    $("picked").textContent = `${picked.size}개 선택`;
+    $("result").hidden = true;
+  }
 
   function render() {
     const key = TOOLS[location.hash.slice(1)] ? location.hash.slice(1) : "claude-code";
@@ -153,7 +216,7 @@
     document.getElementById("hint").textContent = tool.hint || "명령어를 누르면 클립보드에 복사돼요.";
     const source = document.getElementById("source");
     source.href = source.textContent = tool.source;
-    document.querySelectorAll("nav a").forEach(a =>
+    document.querySelectorAll('nav a[href^="#"]').forEach(a =>
       a.hash === "#" + key ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
 
     list.classList.toggle("has-agents", tool.commands.some(c => c[4]) || !!tool.agents);
@@ -168,8 +231,16 @@
       btn.querySelector(".agents").append(...agents.map(name => Object.assign(document.createElement("span"), { textContent: name })));
       btn.addEventListener("click", () => copy(copyText, btn));
       li.append(btn);
+      if (key === "skills") {
+        const box = Object.assign(document.createElement("input"), { type: "checkbox", checked: picked.has(copyText) });
+        box.setAttribute("aria-label", `${cmd} ${args} 선택`);
+        box.addEventListener("change", () => { box.checked ? picked.add(copyText) : picked.delete(copyText); updatePicker(); });
+        li.classList.add("pick");
+        li.prepend(box);
+      }
       return li;
     }));
+    updatePicker();
   }
 
   async function copy(text, btn) {
@@ -177,16 +248,31 @@
       await navigator.clipboard.writeText(text);
     } catch {
       document.getElementById("status").textContent = "복사하지 못했어요. 브라우저 권한을 확인하세요.";
-      return;
+      return false;
     }
     document.querySelectorAll("button.copied").forEach(b => b.classList.remove("copied"));
     btn.classList.add("copied");
     document.getElementById("status").textContent = `${text} 복사됨`;
     setTimeout(() => btn.classList.remove("copied"), 1500);
+    return true;
   }
 
-  document.querySelectorAll("nav a").forEach(a =>
+  document.querySelectorAll('nav a[href^="#"]').forEach(a =>
     a.append(Object.assign(document.createElement("span"), { className: "count", textContent: TOOLS[a.hash.slice(1)].commands.length })));
+  $("clear").addEventListener("click", () => {
+    picked.clear();
+    list.querySelectorAll("input:checked").forEach(b => b.checked = false);
+    updatePicker();
+  });
+  $("make").addEventListener("click", async () => {
+    const cmd = installCommand([...picked]);
+    $("result").textContent = cmd;
+    $("result").hidden = false;
+    if (await copy(cmd, $("make"))) {
+      $("make").textContent = "✓ 복사됨";
+      setTimeout(() => $("make").textContent = "설치 명령어 만들기", 1500);
+    }
+  });
   addEventListener("hashchange", render);
   render();
 </script>

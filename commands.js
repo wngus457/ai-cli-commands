@@ -640,3 +640,31 @@ TOOLS["plugins-codex"] = {
     return [name, cmd, desc, cmd];
   }),
 };
+
+// 토큰절약: [이름, 설치 방법, 설명, 복사할 명령어, 에이전트]
+// 출처: 각 레포 README.md / INSTALL.md (caveman 1.1.2, ponytail 5.3.3 기준, 2026-12-07)
+TOOLS.caveman = {
+  name: "Caveman",
+  source: "https://github.com/akramsystems/caveman",
+  hint: "답변을 짧은 단어와 짧은 문장으로 바꿔 출력 토큰을 줄여요. 누르면 설치 명령어가 복사돼요.",
+  commands: [
+    ["caveman", "1단계: 마켓플레이스 추가", "Claude Code에 입력합니다. 2단계는 따로 입력합니다.", "/plugin marketplace add akramsystems/caveman", ["Claude Code"]],
+    ["caveman", "2단계: 플러그인 설치", "설치 후 /caveman:caveman 또는 \"caveman mode\"로 켭니다.", "/plugin install caveman@akramsystems-plugins", ["Claude Code"]],
+    ["caveman", "스킬 폴더에 연결", "레포를 받아 ~/.agents/skills에 연결합니다. 사용은 $caveman 입니다.", "git clone https://github.com/akramsystems/caveman && cd caveman && mkdir -p ~/.agents/skills && ln -s \"$PWD/skills/caveman\" ~/.agents/skills/caveman", ["Codex"]],
+  ],
+};
+
+TOOLS.ponytail = {
+  name: "Ponytail",
+  source: "https://github.com/DietrichGebert/ponytail",
+  hint: "요청한 것만 가장 짧은 코드로 만들게 해서 코드와 토큰을 줄여요. 누르면 설치 명령어가 복사돼요.",
+  commands: [
+    ["ponytail", "1단계: 마켓플레이스 추가", "Claude Code에 입력합니다. 2단계는 따로 입력합니다.", "/plugin marketplace add DietrichGebert/ponytail", ["Claude Code"]],
+    ["ponytail", "2단계: 플러그인 설치", "설치 후 /ponytail lite|full|ultra로 강도를 바꿉니다.", "/plugin install ponytail@ponytail", ["Claude Code"]],
+    ["ponytail", "플러그인 설치", "설치 후 codex에서 /hooks를 열어 훅 2개를 신뢰하고 새 대화를 시작합니다.", "codex plugin marketplace add DietrichGebert/ponytail && codex plugin add ponytail@ponytail", ["Codex"]],
+    ["ponytail", "플러그인 설치", "명령어는 /ponytail:ponytail ultra처럼 플러그인 이름이 붙습니다.", "copilot plugin marketplace add DietrichGebert/ponytail && copilot plugin install ponytail@ponytail", ["Copilot"]],
+    ["ponytail", "플러그인 설치", "스킬만 설치됩니다. 항상 켜두려면 AGENTS.md를 프로젝트에 복사합니다.", "agy plugin install https://github.com/DietrichGebert/ponytail", ["Antigravity"]],
+    ["ponytail", "훅 설치", "레포를 받아 ~/.cursor/hooks.json에 훅을 추가합니다. node가 필요합니다.", "git clone https://github.com/DietrichGebert/ponytail && node ponytail/scripts/cursor-hooks.js install", ["Cursor"]],
+    ["ponytail", "skills CLI", "스킬 6개를 여러 에이전트에 복사합니다. 항상 켜는 규칙은 포함되지 않습니다.", "npx skills add DietrichGebert/ponytail", ["Claude Code", "Codex", "Copilot", "Antigravity", "Cursor"]],
+  ],
+};

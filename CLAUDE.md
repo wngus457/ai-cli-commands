@@ -15,6 +15,7 @@ AI CLI 도구(Claude Code, Codex, Antigravity CLI, Copilot CLI)의 슬래시 명
 | Skill | `skills` (100개) | skills.sh | 전체 기간 설치 수 |
 | Plugin | `plugins-claude-code` (50개) | claude.com/plugins | 설치 수 |
 | Plugin | `plugins-codex` (50개) | github.com/openai/plugins `marketplace.json` | 등록 순서 (설치 수 비공개) |
+| 토큰절약 | `caveman`, `ponytail` | 각 레포 README.md, INSTALL.md | 에이전트별 설치 방법 |
 
 - `key`는 URL 해시(`#codex`)와 사이드바 링크 `href`에 그대로 쓰인다.
 - 메뉴 이름은 사람이 읽는 이름(`Claude Code`)으로 쓰고, 개수는 스크립트가 자동으로 붙인다.
@@ -58,3 +59,4 @@ TOOLS["<key>"] = {
 - 항목 이름은 테두리 있는 칩으로 표시한다. 복사하면 민트색 테두리와 오른쪽 끝 `✓ 복사됨`을 1.5초 보여준다.
 - 에이전트 태그는 `✓ 복사됨` 바로 왼쪽에 둥근 태그로 표시한다.
 - 사이드바: 밝은 일반 글꼴, 단락 사이 구분선, 선택 메뉴는 배경을 채운다. 선택 표시로 왼쪽 색 막대를 쓰지 않는다.
+- Skill 화면에만 체크박스가 있다. 하나 이상 고르면 main 맨 위에 sticky 바가 뜨고, "설치 명령어 만들기"는 `installCommand()`로 같은 레포를 `--skill` 반복으로 묶고 레포끼리 `&&`로 이은 명령어를 만들어 복사한다.
