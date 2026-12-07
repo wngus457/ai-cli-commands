@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ai-cli-commands</title>
+<script data-goatcounter="https://wngus457.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   :root {
     color-scheme: dark;
@@ -18,6 +19,7 @@
     --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   body {
     margin: 0;
     display: grid;
@@ -133,6 +135,13 @@
   li.pick { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px; }
   li.pick input { width: 18px; height: 18px; margin: 0 6px; accent-color: var(--accent); cursor: pointer; }
   li.pick:has(input:checked) button { background: var(--surface); border-color: var(--line); }
+  .stat {
+    display: flex; flex-direction: column; gap: 6px;
+    max-width: 320px; margin-bottom: 36px; padding: 24px;
+    border: 1px solid var(--line); border-radius: 12px; background: var(--surface);
+  }
+  #visits-total { font: 700 44px/1.1 var(--mono); color: var(--accent); font-variant-numeric: tabular-nums; }
+  .stat small { color: var(--muted); font-size: 14px; }
   @media (max-width: 640px) {
     body { grid-template-columns: 1fr; }
     nav { position: static; height: auto; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px 16px; border-right: 0; border-bottom: 1px solid var(--line); }
@@ -152,6 +161,7 @@
 <body>
 <nav aria-label="도구">
   <h1>ai-cli-commands</h1>
+  <a href="#dashboard">대시보드</a>
   <p class="group">CLI 명령어</p>
   <a href="#claude-code">Claude Code</a>
   <a href="#codex">Codex</a>
@@ -179,8 +189,11 @@
   </div>
   <header>
     <h2 id="title"></h2>
-    <p><span id="hint"></span> 출처: <a id="source"></a></p>
+    <p id="meta"><span id="hint"></span> 출처: <a id="source"></a></p>
   </header>
+  <section id="dashboard" hidden>
+    <div class="stat"><span id="visits-total">…</span><small>누적 방문자</small></div>
+  </section>
   <ul id="list"></ul>
   <p id="status" aria-live="polite" style="position:absolute;left:-9999px"></p>
 </main>
@@ -210,14 +223,21 @@
   }
 
   function render() {
-    const key = TOOLS[location.hash.slice(1)] ? location.hash.slice(1) : "claude-code";
+    const hash = location.hash.slice(1);
+    const isDashboard = hash === "dashboard";
+    const key = isDashboard || TOOLS[hash] ? hash : "claude-code";
+    document.querySelectorAll('nav a[href^="#"]').forEach(a =>
+      a.hash === "#" + key ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+    $("dashboard").hidden = !isDashboard;
+    $("meta").hidden = isDashboard;
+    list.hidden = isDashboard;
+    if (isDashboard) return renderDashboard();
+
     const tool = TOOLS[key];
     document.getElementById("title").textContent = `${tool.name} ${tool.commands.length}개`;
     document.getElementById("hint").textContent = tool.hint || "명령어를 누르면 클립보드에 복사돼요.";
     const source = document.getElementById("source");
     source.href = source.textContent = tool.source;
-    document.querySelectorAll('nav a[href^="#"]').forEach(a =>
-      a.hash === "#" + key ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
 
     list.classList.toggle("has-agents", tool.commands.some(c => c[4]) || !!tool.agents);
     list.replaceChildren(...tool.commands.map(([cmd, args, desc, copyText = cmd, agents = tool.agents || []]) => {
@@ -243,6 +263,11 @@
     updatePicker();
   }
 
+  function renderDashboard() {
+    $("title").textContent = "대시보드";
+    updatePicker();
+  }
+
   async function copy(text, btn) {
     try {
       await navigator.clipboard.writeText(text);
@@ -257,7 +282,7 @@
     return true;
   }
 
-  document.querySelectorAll('nav a[href^="#"]').forEach(a =>
+  document.querySelectorAll('nav a[href^="#"]').forEach(a => TOOLS[a.hash.slice(1)] &&
     a.append(Object.assign(document.createElement("span"), { className: "count", textContent: TOOLS[a.hash.slice(1)].commands.length })));
   $("clear").addEventListener("click", () => {
     picked.clear();
@@ -273,6 +298,11 @@
       setTimeout(() => $("make").textContent = "설치 명령어 만들기", 1500);
     }
   });
+  // GoatCounter 누적 방문자 수. 설정의 "Allow adding visitor counts"가 켜져 있어야 하고, 최대 4시간 캐시된다
+  fetch("https://wngus457.goatcounter.com/counter/TOTAL.json")
+    .then(r => r.ok ? r.json() : Promise.reject(r.status))
+    .then(({ count }) => $("visits-total").textContent = `${count}명`)
+    .catch(() => $("visits-total").textContent = "불러오지 못했어요");
   addEventListener("hashchange", render);
   render();
 </script>
