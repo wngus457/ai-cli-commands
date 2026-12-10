@@ -12,7 +12,6 @@ AI CLI 도구(Claude Code, Codex, Antigravity CLI, Copilot CLI)의 슬래시 명
 
 | 단락 | 메뉴 (key) | 출처 | 순서 |
 |---|---|---|---|
-| (맨 위) | `dashboard` | GoatCounter `counter/TOTAL.json` | 누적 방문자만 표시. `TOOLS`에 없고 `renderDashboard()`가 그린다 |
 | CLI 명령어 | `claude-code`, `codex`, `antigravity`, `copilot` | 각 공식 문서 | 문서 순서 |
 | Skill | `skills` (100개) | skills.sh | 전체 기간 설치 수 |
 | Plugin | `plugins-claude-code` (50개) | claude.com/plugins | 설치 수 |

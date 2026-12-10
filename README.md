@@ -2,6 +2,8 @@
 
 AI 코딩 CLI의 `/` 명령어와 인기 Skill, Plugin을 한곳에 모은 사이트예요. 항목을 누르면 명령어나 설치 명령어가 클립보드에 복사돼요.
 
+사이트: https://wngus457.github.io/ai-cli-commands/
+
 ## 담긴 내용
 
 ### CLI 명령어
