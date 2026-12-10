@@ -1,0 +1,39 @@
+# 매일 인기 Skill, Claude Code Plugin, Codex Plugin 목록을 갱신한다. 새 항목이 생기면 번역할 이슈를 연다.
+name: Update skills and plugins
+
+on:
+  schedule:
+    - cron: "0 0 * * *" # 한국 시간 오전 9시
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Update commands.js
+        run: node scripts/update.js > added.txt
+
+      - name: Commit
+        run: |
+          git diff --quiet commands.js && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Update skills and plugins ($(date -u +%F))"
+          git push
+
+      - name: Open issue for new items
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -s added.txt ] || exit 0
+          { echo "새로 들어온 Skill, Plugin이에요. SKILL.md나 plugin.json을 보고 commands.js에 한국어 설명을 채워주세요."; echo; sed 's/^/- /' added.txt; } > body.md
+          gh issue create --title "새 Skill·Plugin 설명 번역 ($(date -u +%F))" --body-file body.md

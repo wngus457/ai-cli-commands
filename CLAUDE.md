@@ -6,6 +6,7 @@ AI CLI 도구(Claude Code, Codex, Antigravity CLI, Copilot CLI)의 슬래시 명
 
 - `index.html`: 화면, 스타일, 스크립트 전부. 빌드 없음, 의존성 없음.
 - `commands.js`: 데이터. 전역 `TOOLS` 객체 하나.
+- `scripts/update.js`: `skills`, `plugins-claude-code`, `plugins-codex` 세 메뉴를 원본에서 다시 받아 순서와 설치 수를 갱신. 기존 설명은 유지하고 새 항목은 `""`. `.github/workflows/update.yml`이 매일 돌리고, 새 항목이 있으면 이슈를 연다.
 
 ## 사이드바
 

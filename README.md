@@ -24,7 +24,7 @@ AI 코딩 CLI의 `/` 명령어와 인기 Skill, Plugin을 한곳에 모은 사�
 | Claude Code | 50 | [claude.com/plugins](https://claude.com/plugins) | 설치 수 | `/plugin install 이름@claude-plugins-official` |
 | Codex | 50 | [openai/plugins](https://github.com/openai/plugins) | 등록 순서 (설치 수 비공개) | `codex plugin add 이름@openai-curated` |
 
-모든 목록은 2026-12-07 기준이에요.
+Skill과 Plugin 목록은 GitHub Actions가 매일 갱신해요. 새 항목이 들어오면 설명 번역용 이슈가 열려요. CLI 명령어 목록은 2026-12-07 기준이에요.
 
 ## 실행
 
